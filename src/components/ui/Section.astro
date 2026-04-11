@@ -1,0 +1,19 @@
+---
+type SectionSize = 'none' | 'sm' | 'md' | 'lg' | 'xl';
+interface Props {
+  size?: SectionSize;
+  class?: string;
+  id?: string;
+}
+const { size = 'md', class: className, id } = Astro.props;
+const sizeMap: Record<SectionSize, string> = {
+  none: '',
+  sm:   'py-6  md:py-10 lg:py-14',
+  md:   'py-10 md:py-16 lg:py-24',
+  lg:   'py-16 md:py-24 lg:py-32',
+  xl:   'py-20 md:py-32 lg:py-40',
+};
+---
+<section id={id} class={`${sizeMap[size]} ${className ?? ''}`}>
+  <slot />
+</section>

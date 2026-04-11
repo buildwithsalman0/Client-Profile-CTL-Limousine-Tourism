@@ -1,0 +1,146 @@
+---
+import { urlFor } from "../lib/sanity";
+import type { SanityImageSource } from "@sanity/image-url";
+import { cn } from "../lib/utils";
+
+interface Props extends astroHTML.JSX.ImgHTMLAttributes {
+    node: SanityImageSource & {
+        alt?: string;
+        asset?: {
+            _ref?: string;
+            metadata?: {
+                lqip?: string;
+                dimensions?: {
+                    width: number;
+                    height: number;
+                    aspectRatio: number;
+                };
+            };
+        };
+    };
+    width?: number;
+    height?: number;
+    priority?: boolean;
+    quality?: number;
+    className?: string;
+}
+
+const {
+    node,
+    width,
+    height,
+    className,
+    class: classProp,
+    style,
+    alt,
+    sizes = "(max-width: 768px) 100vw, 1200px",
+    priority = false,
+    quality = 80,
+    ...attrs
+} = Astro.props;
+
+// 1. Resolve dimensions
+let determinedWidth = width;
+let determinedHeight = height;
+const metadata = node?.asset?.metadata;
+
+if (!determinedWidth && !determinedHeight && metadata?.dimensions) {
+    determinedWidth = metadata.dimensions.width;
+    determinedHeight = metadata.dimensions.height;
+} else if (determinedWidth && !determinedHeight && metadata?.dimensions) {
+    determinedHeight = Math.round(
+        determinedWidth / metadata.dimensions.aspectRatio,
+    );
+} else if (!determinedWidth && determinedHeight && metadata?.dimensions) {
+    determinedWidth = Math.round(
+        determinedHeight * metadata.dimensions.aspectRatio,
+    );
+}
+
+if (!determinedWidth && !determinedHeight) {
+    determinedWidth = 1200;
+}
+
+// 2. Generate Srcset
+const PREDEFINED_WIDTHS = [640, 768, 1024, 1280, 1536, 1920, 2560];
+const availableWidths = metadata?.dimensions?.width
+    ? PREDEFINED_WIDTHS.filter((w) => w <= metadata.dimensions!.width)
+    : PREDEFINED_WIDTHS;
+
+if (
+    determinedWidth &&
+    !availableWidths.includes(determinedWidth) &&
+    determinedWidth < 3000
+) {
+    availableWidths.push(determinedWidth);
+}
+availableWidths.sort((a, b) => a - b);
+
+if (availableWidths.length === 0 && metadata?.dimensions?.width) {
+    availableWidths.push(metadata.dimensions.width);
+}
+
+const srcset = availableWidths
+    .map((w) => {
+        let b = urlFor(node).width(w).auto("format").quality(quality);
+        if (width && height) {
+            const targetHeight = Math.round(w * (height / width));
+            b = b.height(targetHeight);
+        }
+        return `${b.url()} ${w}w`;
+    })
+    .join(", ");
+
+// 3. Generate main src
+let srcBuilder = urlFor(node).auto("format").quality(quality);
+if (determinedWidth) srcBuilder = srcBuilder.width(determinedWidth);
+if (width && height) srcBuilder = srcBuilder.height(determinedHeight!);
+const src = srcBuilder.url();
+
+const lqip = metadata?.lqip;
+const finalClass = cn(
+    "sanity-image w-full h-auto object-cover transition-all duration-500",
+    lqip && !priority && "sanity-image-blur",
+    classProp,
+    className,
+);
+---
+
+<img
+    src={src}
+    srcset={srcset || src}
+    sizes={sizes}
+    alt={alt ?? node?.alt ?? ""}
+    width={determinedWidth}
+    height={determinedHeight}
+    fetchpriority={priority ? "high" : "auto"}
+    loading={priority ? "eager" : "lazy"}
+    decoding={priority ? "sync" : "async"}
+    class={finalClass}
+    style={{
+        ...(style as any),
+        ...(lqip
+            ? {
+                  backgroundImage: `url(${lqip})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+              }
+            : {}),
+    }}
+    data-loaded="false"
+    onload="this.setAttribute('data-loaded', 'true')"
+    {...attrs}
+/>
+
+<style>
+    .sanity-image-blur {
+        filter: blur(20px);
+        transform: scale(1.05);
+    }
+
+    .sanity-image-blur[data-loaded="true"] {
+        filter: blur(0);
+        transform: scale(1);
+        background-image: none !important;
+    }
+</style>

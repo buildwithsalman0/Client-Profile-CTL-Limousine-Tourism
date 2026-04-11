@@ -1,0 +1,276 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/ui/Section.astro";
+import Container from "../components/ui/Container.astro";
+import Button from "../components/ui/button/Button.astro";
+import Hero from "../components/home/Hero.astro";
+---
+
+<BaseLayout title="CTL Limousine & Tourism — Abu Dhabi's Premier Chauffeur Service">
+  <main>
+    <!-- Hero: full-bleed, no vertical padding -->
+    <Hero />
+  </main>
+
+  <!-- Design System Tester (keep for dev reference) -->
+  <Section size="lg" class="bg-bg text-text py-20">
+    <Container size="xl">
+      <div class="mb-16 border-b border-text/10 pb-10">
+        <h1 class="font-heading text-5xl mb-4 font-bold">
+          Global Design System Tester
+        </h1>
+        <p class="font-body text-text/70 text-lg max-w-2xl">
+          Use this dummy page to tune your global variables in <code
+            >src/styles/global.css</code
+          >. As you change your OKLCH colors and fonts, this page will update in
+          real-time. (We saved your original landing page as <code
+            >landing.astro</code
+          >).
+        </p>
+      </div>
+
+      <div class="space-y-20">
+        <!-- Colors Section -->
+        <div>
+          <h2 class="font-heading text-3xl mb-8 border-l-4 border-primary pl-4">
+            Brand Colors
+          </h2>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            <!-- BG Color -->
+            <div class="flex flex-col gap-3">
+              <div
+                class="h-32 rounded-xl border border-text/20 bg-bg shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <span
+                  class="text-text font-bold tracking-widest text-sm uppercase"
+                  >bg-bg</span
+                >
+              </div>
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wider">
+                  Background
+                </div>
+                <div class="text-xs text-text/60 mt-1">
+                  Main page background
+                </div>
+              </div>
+            </div>
+
+            <!-- Text Color -->
+            <div class="flex flex-col gap-3">
+              <div
+                class="h-32 rounded-xl border border-text/20 bg-text shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <span
+                  class="text-bg font-bold tracking-widest text-sm uppercase"
+                  >bg-text</span
+                >
+              </div>
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wider">
+                  Text
+                </div>
+                <div class="text-xs text-text/60 mt-1">Main text color</div>
+              </div>
+            </div>
+
+            <!-- Primary Color -->
+            <div class="flex flex-col gap-3">
+              <div
+                class="h-32 rounded-xl border border-text/20 bg-primary shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <span
+                  class="text-primary-foreground font-bold tracking-widest text-sm uppercase"
+                  >bg-primary</span
+                >
+              </div>
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wider">
+                  Primary
+                </div>
+                <div class="text-xs text-text/60 mt-1">Branding main color</div>
+              </div>
+            </div>
+
+            <!-- Secondary Color -->
+            <div class="flex flex-col gap-3">
+              <div
+                class="h-32 rounded-xl border border-text/20 bg-secondary shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <span
+                  class="text-secondary-foreground font-bold tracking-widest text-sm uppercase"
+                  >bg-secondary</span
+                >
+              </div>
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wider">
+                  Secondary
+                </div>
+                <div class="text-xs text-text/60 mt-1">Surface backgrounds</div>
+              </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div class="flex flex-col gap-3">
+              <div
+                class="h-32 rounded-xl border border-text/20 bg-accent shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <span
+                  class="text-accent-foreground font-bold tracking-widest text-sm uppercase"
+                  >bg-accent</span
+                >
+              </div>
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wider">
+                  Accent
+                </div>
+                <div class="text-xs text-text/60 mt-1">
+                  Highlights & special ops
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <!-- Typography Section -->
+          <div class="p-8 bg-bg rounded-2xl border-2 border-text/10 shadow-sm">
+            <h2
+              class="font-heading text-3xl mb-8 border-l-4 border-primary pl-4 text-text"
+            >
+              Typography
+            </h2>
+
+            <div class="space-y-6 text-text">
+              <div class="border-b border-text/10 pb-4">
+                <p class="text-xs uppercase tracking-widest text-primary mb-2">
+                  Heading Font (H1)
+                </p>
+                <h1 class="font-heading font-bold text-5xl">
+                  The quick brown fox
+                </h1>
+              </div>
+
+              <div class="border-b border-text/10 pb-4">
+                <p class="text-xs uppercase tracking-widest text-primary mb-2">
+                  Heading Font (H2)
+                </p>
+                <h2 class="font-heading font-semibold text-4xl">
+                  Jumps over the lazy dog
+                </h2>
+              </div>
+
+              <div class="border-b border-text/10 pb-4">
+                <p class="text-xs uppercase tracking-widest text-primary mb-2">
+                  Heading Font (H3)
+                </p>
+                <h3 class="font-heading font-medium text-3xl">
+                  Limousine & Tourism
+                </h3>
+              </div>
+
+              <div>
+                <p class="text-xs uppercase tracking-widest text-primary mb-2">
+                  Body Font (Paragraph)
+                </p>
+                <p class="font-body text-base leading-relaxed text-text/80">
+                  This section uses the body font. It should be highly legible
+                  and pair nicely with your heading font. You can see how the <strong
+                    >bold weight</strong
+                  > looks, and how <em class="italic"
+                    >italics portray emphasis</em
+                  >. The color used here is slightly muted for reading comfort.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- UI Components Section -->
+          <div class="p-8 bg-bg rounded-2xl border-2 border-text/10 shadow-sm">
+            <h2
+              class="font-heading text-3xl mb-8 border-l-4 border-primary pl-4 text-text"
+            >
+              UI Elements
+            </h2>
+
+            <div class="space-y-8">
+              <!-- Buttons -->
+              <div>
+                <p class="text-xs uppercase tracking-widest text-primary mb-4">
+                  Button Component Variants
+                </p>
+                <div class="flex flex-wrap gap-4">
+                  <Button variant="default">Primary</Button>
+                  <Button variant="secondary">Secondary</Button>
+                  <Button variant="outline">Outline</Button>
+                  <Button variant="destructive">Destructive</Button>
+                  <Button variant="ghost">Ghost</Button>
+                  <Button variant="link">Link</Button>
+                  <Button isLoading loadingText="Loading">State</Button>
+                </div>
+              </div>
+
+              <!-- Content Cards -->
+              <div>
+                <p class="text-xs uppercase tracking-widest text-primary mb-4">
+                  Content Cards
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div
+                    class="bg-secondary p-6 rounded-xl border border-text/10 hover:border-primary transition-colors text-secondary-foreground"
+                  >
+                    <h4 class="font-heading font-bold text-xl mb-2">
+                      Secondary Card
+                    </h4>
+                    <p class="font-body text-sm opacity-80">
+                      This card lives on the secondary background.
+                    </p>
+                  </div>
+                  <div
+                    class="bg-primary text-primary-foreground p-6 rounded-xl shadow-md"
+                  >
+                    <h4 class="font-heading font-bold text-xl mb-2">
+                      Primary Card
+                    </h4>
+                    <p class="font-body text-sm opacity-90">
+                      Useful for call-to-actions and important features.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Decorative Elements -->
+              <div>
+                <p class="text-xs uppercase tracking-widest text-primary mb-4">
+                  Decorative / Accents
+                </p>
+                <div
+                  class="h-2 w-full bg-gradient-to-r from-bg via-primary to-accent rounded-full mb-4 border border-text/10"
+                >
+                </div>
+                <div class="flex gap-2">
+                  <div
+                    class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold"
+                  >
+                    1
+                  </div>
+                  <div
+                    class="w-10 h-10 rounded-full bg-secondary border border-primary flex items-center justify-center text-secondary-foreground font-bold"
+                  >
+                    2
+                  </div>
+                  <div
+                    class="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-accent-foreground font-bold"
+                  >
+                    3
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>
+

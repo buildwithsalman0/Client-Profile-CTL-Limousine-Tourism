@@ -1,0 +1,184 @@
+---
+import { Search } from "@lucide/astro";
+import { uaePlaceNames } from "~/data/uaePlaces";
+
+interface Props {
+  class?: string;
+  placeholder?: string;
+}
+
+const { class: className, placeholder = "Where are you going?" } = Astro.props;
+---
+
+<div class:list={["w-full max-w-md sm:max-w-lg px-2 relative", className]}>
+  <form
+    id="hero-search-form"
+    class="group relative flex items-center bg-white/10 glass border border-white/20 rounded-full p-1 shadow-2xl transition-all focus-within:bg-white/15 focus-within:ring-2 focus-within:ring-white/25"
+    action="/fleet"
+    method="GET"
+  >
+    <input
+      id="hero-search-input"
+      type="text"
+      name="q"
+      placeholder={placeholder}
+      autocomplete="off"
+      aria-label="Search destinations"
+      aria-autocomplete="list"
+      aria-controls="hero-search-suggestions"
+      aria-expanded="false"
+      class="flex-1 bg-transparent border-none text-white placeholder-white/45 px-5 py-2.5 text-sm sm:text-base focus:outline-none focus:ring-0"
+    />
+    <button
+      type="submit"
+      aria-label="Search"
+      class="bg-primary text-primary-foreground p-2.5 rounded-full transition-all hover:scale-105 active:scale-95 shadow-md hover:bg-primary/90 cursor-pointer"
+    >
+      <Search class="w-5 h-5" />
+    </button>
+  </form>
+
+  <!-- Suggestions dropdown -->
+  <ul
+    id="hero-search-suggestions"
+    role="listbox"
+    aria-label="Destination suggestions"
+    class="absolute left-2 right-2 top-[calc(100%+6px)] z-50 hidden max-h-64 overflow-y-auto rounded-2xl border border-white/15 bg-white/10 backdrop-blur-xl shadow-2xl divide-y divide-white/10"
+  >
+  </ul>
+</div>
+
+<!-- Pass place names to client script via JSON -->
+<script
+  is:inline
+  id="uae-places-data"
+  type="application/json"
+  set:html={JSON.stringify(uaePlaceNames)}
+/>
+
+<script>
+  (function () {
+    const dataEl = document.getElementById("uae-places-data");
+    if (!dataEl) return;
+
+    const allPlaces: string[] = JSON.parse(dataEl.textContent ?? "[]");
+
+    const input = document.getElementById("hero-search-input") as HTMLInputElement | null;
+    const list = document.getElementById("hero-search-suggestions") as HTMLUListElement | null;
+    const form = document.getElementById("hero-search-form") as HTMLFormElement | null;
+
+    if (!input || !list || !form) return;
+
+    let activeIndex = -1;
+
+    function getMatches(query: string): string[] {
+      const q = query.toLowerCase().trim();
+      if (!q) return [];
+      return allPlaces.filter((p) => p.toLowerCase().includes(q)).slice(0, 8);
+    }
+
+    function renderSuggestions(matches: string[]): void {
+      list.innerHTML = "";
+      activeIndex = -1;
+
+      if (matches.length === 0) {
+        list.classList.add("hidden");
+        input.setAttribute("aria-expanded", "false");
+        return;
+      }
+
+      matches.forEach((name, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", "false");
+        li.dataset.index = String(i);
+        li.className =
+          "flex items-center gap-3 px-5 py-3 text-sm text-white cursor-pointer transition-colors hover:bg-white/15 select-none";
+
+        // Highlight matched substring
+        const q = input.value.trim();
+        const idx = name.toLowerCase().indexOf(q.toLowerCase());
+        if (idx >= 0) {
+          li.innerHTML =
+            escapeHtml(name.slice(0, idx)) +
+            `<mark class="bg-primary/60 text-white rounded px-0.5">${escapeHtml(name.slice(idx, idx + q.length))}</mark>` +
+            escapeHtml(name.slice(idx + q.length));
+        } else {
+          li.textContent = name;
+        }
+
+        li.addEventListener("mousedown", (e) => {
+          e.preventDefault(); // keep input focused
+          selectSuggestion(name);
+        });
+
+        list.appendChild(li);
+      });
+
+      list.classList.remove("hidden");
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function selectSuggestion(name: string): void {
+      input.value = name;
+      list.classList.add("hidden");
+      input.setAttribute("aria-expanded", "false");
+      activeIndex = -1;
+      form.submit();
+    }
+
+    function setActive(index: number): void {
+      const items = list.querySelectorAll<HTMLLIElement>("li[role='option']");
+      items.forEach((li, i) => {
+        const isActive = i === index;
+        li.setAttribute("aria-selected", String(isActive));
+        li.classList.toggle("bg-white/15", isActive);
+      });
+      activeIndex = index;
+    }
+
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Keyboard navigation
+    input.addEventListener("keydown", (e) => {
+      const items = list.querySelectorAll<HTMLLIElement>("li[role='option']");
+      const total = items.length;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActive(activeIndex < total - 1 ? activeIndex + 1 : 0);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActive(activeIndex > 0 ? activeIndex - 1 : total - 1);
+      } else if (e.key === "Enter" && activeIndex >= 0) {
+        e.preventDefault();
+        const active = items[activeIndex];
+        if (active) selectSuggestion(active.textContent ?? "");
+      } else if (e.key === "Escape") {
+        list.classList.add("hidden");
+        input.setAttribute("aria-expanded", "false");
+        activeIndex = -1;
+      }
+    });
+
+    // Input event — show suggestions
+    input.addEventListener("input", () => {
+      renderSuggestions(getMatches(input.value));
+    });
+
+    // Close on outside click
+    document.addEventListener("click", (e) => {
+      if (!form.contains(e.target as Node) && !list.contains(e.target as Node)) {
+        list.classList.add("hidden");
+        input.setAttribute("aria-expanded", "false");
+        activeIndex = -1;
+      }
+    });
+  })();
+</script>

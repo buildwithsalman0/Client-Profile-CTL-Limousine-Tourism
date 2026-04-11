@@ -1,0 +1,221 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import Button from "~/components/ui/button/Button.astro";
+import SanityImage from "~/components/SanityImage.astro";
+import { getHomePageHero } from "~/lib/sanity/api";
+import HeroSearch from "./HeroSearch.astro";
+import { ArrowUpRight, Phone } from "@lucide/astro";
+
+const heroData = await getHomePageHero();
+const heroImage = heroData?.heroImage ?? null;
+
+// Title words with per-word color variant
+// variant: "white" | "gold" | "gold-gradient" | "accent" | "muted"
+type WordToken = {
+  word: string;
+  variant: "white" | "gold" | "gold-gradient" | "accent" | "muted";
+};
+
+const line1: WordToken[] = [
+  { word: "Luxury", variant: "gold-gradient" },
+  { word: "Limousine", variant: "white" },
+  { word: "&", variant: "gold" },
+  { word: "Chauffeur", variant: "white" },
+  { word: "Service", variant: "white" },
+];
+const line2: WordToken[] = [
+  { word: "in", variant: "muted" },
+  { word: "Abu", variant: "accent" },
+  { word: "Dhabi", variant: "accent" },
+  { word: "—", variant: "muted" },
+  { word: "Available", variant: "white" },
+  { word: "24/7", variant: "gold" },
+];
+
+const variantClass: Record<WordToken["variant"], string> = {
+  white: "text-white",
+  gold: "text-primary",
+  "gold-gradient": "text-gradient-gold", // global utility → global.css
+  accent: "text-accent",
+  muted: "text-white/55",
+};
+---
+
+<Section
+  size="none"
+  class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-secondary"
+>
+  <!-- ── Background Image ───────────────────────────────────────────────── -->
+  {
+    heroImage ? (
+      <div class="absolute inset-0 z-0">
+        <SanityImage
+          node={heroImage}
+          alt={
+            heroImage.alt || "CTL Limousine luxury chauffeur service Abu Dhabi"
+          }
+          priority={true}
+          width={1920}
+          height={1080}
+          sizes="100vw"
+          class="w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-secondary/20" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/70" />
+      </div>
+    ) : (
+      <div class="absolute inset-0 z-0 bg-secondary">
+        <div class="absolute inset-0 bg-black/40" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70" />
+      </div>
+    )
+  }
+
+  <!-- ── Hero Content ───────────────────────────────────────────────────── -->
+  <Container
+    size="xl"
+    class="relative z-20 w-full flex flex-col items-center justify-center text-center px-4"
+  >
+    <!-- Eyebrow / Pre-title -->
+    <div class="hero-eyebrow mb-4 md:mb-6">
+      <span
+        class="inline-block text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-primary border border-primary/40 bg-primary/10 backdrop-blur-sm px-4 py-1.5 rounded-full"
+      >
+        Abu Dhabi's Premier Chauffeur Company
+      </span>
+    </div>
+
+    <!-- Animated Title — word reveal with per-word color -->
+    <h1
+      class="hero-title font-heading font-semibold leading-[1.05] tracking-tight mb-4 md:mb-6 text-4xl sm:text-5xl md:text-6xl lg:text-7xl"
+    >
+      <!-- Line 1 -->
+      <span class="block mb-1">
+        {
+          line1.map(({ word, variant }, i) => (
+            <span class="word-mask" style={`--delay: ${200 + i * 80}ms`}>
+              <span class:list={["word-inner", variantClass[variant]]}>
+                {word}&nbsp;
+              </span>
+            </span>
+          ))
+        }
+      </span>
+      <!-- Line 2 — italic -->
+      <span class="block">
+        {
+          line2.map(({ word, variant }, i) => (
+            <span class="word-mask" style={`--delay: ${600 + i * 80}ms`}>
+              <span
+                class:list={[
+                  "word-inner italic font-medium",
+                  variantClass[variant],
+                ]}
+              >
+                {word}&nbsp;
+              </span>
+            </span>
+          ))
+        }
+      </span>
+    </h1>
+
+    <!-- Hero Description -->
+    <div class="hero-description opacity-0 mb-8 md:mb-10 max-w-xl mx-auto">
+      <p class="text-white/70 text-sm sm:text-base leading-relaxed">
+        Experience first-class travel across Abu Dhabi and the UAE with CTL
+        Limousine &amp; Tourism. Whether it's an airport transfer, corporate
+        meeting, wedding, or city tour — our professional chauffeurs and luxury
+        fleet are at your service around the clock.
+      </p>
+    </div>
+
+    <!-- Search Bar — narrower & shorter -->
+    <HeroSearch class="hero-search opacity-0" />
+
+    <!-- CTA Buttons -->
+    <div
+      class="hero-cta opacity-0 flex flex-col sm:flex-row items-center gap-3 mt-6"
+    >
+      <Button as="a" href="/booking" variant="default" size="lg">
+        Book a Ride
+      </Button>
+      <Button
+        as="a"
+        href="tel:+971000000000"
+        variant="outline"
+        size="lg"
+        class="text-white border-white/30 hover:bg-white/10"
+      >
+        <Phone class="w-4 h-4" />
+        Call Now
+      </Button>
+    </div>
+  </Container>
+
+  <!-- ── Bottom Info ────────────────────────────────────────────────────── -->
+  <div
+    class="absolute bottom-8 left-0 right-0 z-20 w-full hero-bottom opacity-0"
+  >
+    <Container size="xl">
+      <div
+        class="flex flex-col md:flex-row items-center justify-between gap-4 px-4"
+      >
+        <!-- Left Info -->
+        <p
+          class="text-white/55 text-xs font-medium tracking-wide text-center md:text-left"
+        >
+          Trusted by 10,000+ passengers across&nbsp;UAE
+        </p>
+
+        <!-- Right Info -->
+        <a
+          href="/fleet"
+          class="group flex items-center gap-2.5 text-white transition-all hover:text-primary"
+        >
+          <span class="text-xs font-semibold tracking-widest uppercase"
+            >View Our Fleet</span
+          >
+          <div
+            class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all"
+          >
+            <ArrowUpRight class="w-4 h-4" />
+          </div>
+        </a>
+      </div>
+    </Container>
+  </div>
+</Section>
+
+<style>
+  /*
+   * Hero-specific animation bindings only.
+   * Reusable keyframes + utilities (.word-mask, .word-inner,
+   * .text-gradient-gold, .glass, .anim-fade-up, .anim-slide-down)
+   * are defined globally in src/styles/global.css.
+   */
+
+  /* ── Eyebrow: slide-down with fixed 100ms delay ──────────────────────── */
+  .hero-eyebrow {
+    animation: slide-down 0.6s cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  }
+
+  /* ── Staggered fade-up entrance for each hero block ─────────────────── */
+  .hero-description {
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1000ms forwards;
+  }
+  .hero-cta {
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1300ms forwards;
+  }
+  .hero-bottom {
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1450ms forwards;
+  }
+</style>
+
+<!-- hero-search lives inside a child component, so scoped styles won't reach it — use is:global -->
+<style is:global>
+  .hero-search {
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1150ms forwards;
+  }
+</style>

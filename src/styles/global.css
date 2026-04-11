@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  /* 1. MAIN BACKGROUND & TEXT */
+  --color-bg: oklch(1 0 0);
+  --color-text: oklch(0.1448 0 0);
+
+  /* 2. PRIMARY (Gold) -> Dark Text for Contrast */
+  --color-primary: oklch(0.7238 0.1292 87.52);
+  --color-primary-foreground: oklch(0.1448 0 0); 
+
+  /* 3. SECONDARY (Dark Gray) -> White Text for Contrast */
+  --color-secondary: oklch(0.2178 0 0);
+  --color-secondary-foreground: oklch(1 0 0);
+
+  /* 4. ACCENT (Light Gold) -> Dark Text for Contrast */
+  --color-accent: oklch(0.7665 0.1387 91.06);
+  --color-accent-foreground: oklch(0.1448 0 0);
+
+  /* TYPOGRAPHY */
+  --font-heading: var(--font-dm-serif), serif;
+  --font-body: var(--font-montserrat), sans-serif;
+
+  /* ── ANIMATIONS — keyframes ──────────────────────────────────────────── */
+
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0);    }
+  }
+
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1);    }
+  }
+
+  /* Word-by-word reveal (slide up from clipped overflow) */
+  @keyframes word-reveal {
+    from { transform: translateY(110%); opacity: 0; }
+    to   { transform: translateY(0%);   opacity: 1; }
+  }
+
+  /* Eyebrow / badge entrance from above */
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0);     }
+  }
+
+  /* Generic staggered fade-up (use --delay CSS var to stagger) */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0);    }
+  }
+
+  /* ── ANIMATIONS — shorthand vars ─────────────────────────────────────── */
+  --animate-fade-in-up:   fade-in-up  0.8s ease-out                        forwards;
+  --animate-scale-in:     scale-in    0.6s ease-out                        forwards;
+  --animate-word-reveal:  word-reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+  --animate-slide-down:   slide-down  0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+  --animate-fade-up:      fade-up     0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+}
+
+@layer base {
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   REUSABLE COMPONENT PATTERNS
+   These classes are safe to use in any component across the project.
+───────────────────────────────────────────────────────────────────────── */
+@layer components {
+
+  /* ── Word-reveal title animation ──────────────────────────────────────
+     Usage:
+       <span class="word-mask">
+         <span class="word-inner" style="--delay: 200ms">Hello</span>
+       </span>
+  ────────────────────────────────────────────────────────────────────── */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .word-inner {
+    display: inline-block;
+    transform: translateY(110%);
+    opacity: 0;
+    animation: var(--animate-word-reveal);
+  }
+
+  /* ── Gold gradient text (primary → accent → primary) ─────────────────
+     Usage: <span class="text-gradient-gold">Luxury</span>
+  ────────────────────────────────────────────────────────────────────── */
+  .text-gradient-gold {
+    background: linear-gradient(
+      120deg,
+      var(--color-primary) 0%,
+      var(--color-accent)  60%,
+      var(--color-primary) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding-bottom: 0.06em; /* prevents descender clipping inside overflow:hidden masks */
+  }
+
+  /* ── Glassmorphism surface ────────────────────────────────────────────
+     Usage: <div class="glass">...</div>
+     Provides blur + saturation boost; pair with a bg-white/10 or bg-secondary/80.
+  ────────────────────────────────────────────────────────────────────── */
+  .glass {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  /* ── Animate-on-entry helpers (opacity:0 → 1 via CSS var delay) ───────
+     Usage:
+       <div class="anim-fade-up opacity-0" style="--delay: 300ms">…</div>
+       <div class="anim-slide-down"        style="--delay: 100ms">…</div>
+  ────────────────────────────────────────────────────────────────────── */
+  .anim-fade-up {
+    animation: var(--animate-fade-up);
+  }
+
+  .anim-slide-down {
+    animation: var(--animate-slide-down);
+  }
+}
