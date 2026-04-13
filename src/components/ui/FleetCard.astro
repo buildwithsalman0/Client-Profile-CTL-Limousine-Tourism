@@ -1,7 +1,8 @@
 ---
-import SmartImage from "~/components/ui/SmartImage.astro";
+import SanityImage from "~/components/ui/SanityImage.astro";
 import Button from "~/components/ui/button/Button.astro";
 import { site } from "~/lib/site";
+import type { SanityImageField } from "~/lib/sanity/api";
 
 interface Pricing {
   title: string;
@@ -11,9 +12,8 @@ interface Pricing {
 interface Props {
   vehicleName: string;
   fleetCategory: string;
-  image: string;
-  passengerCapacity: number;
-  luggageCapacity: number;
+  image: SanityImageField;
+  passengerCapacity: string;
   pricing: Pricing[];
   showPriceToggle: boolean;
   isLCP?: boolean;
@@ -41,13 +41,12 @@ const {
 
   <!-- Image Container -->
   <div class="relative mb-6">
-    <SmartImage
-      src={image}
+    <SanityImage
+      node={image}
       alt={vehicleName}
-      aspectRatio="16/10"
       width={600}
       height={375}
-      isLCP={isLCP}
+      priority={isLCP}
       class="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-105"
     />
   </div>

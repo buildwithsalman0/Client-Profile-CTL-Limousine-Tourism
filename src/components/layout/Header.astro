@@ -2,6 +2,8 @@
 import Container from "~/components/ui/Container.astro";
 import Button from "~/components/ui/button/Button.astro";
 import { ChevronDown, Menu, X, Phone } from "@lucide/astro";
+import { site } from "~/lib/site";
+import { getFleetCategoriesNav } from "~/lib/sanity/api";
 
 interface Props {
   class?: string;
@@ -9,44 +11,31 @@ interface Props {
 const { class: className } = Astro.props;
 const currentPath = Astro.url.pathname;
 
+// ── Fetch fleet categories from Sanity ────────────────────────────────────────
+const fleetCategories = await getFleetCategoriesNav();
+
+// ── Nav structure ─────────────────────────────────────────────────────────────
 type DropdownItem = { label: string; href: string; desc: string };
 type NavLink =
   | { label: string; href: string; children?: never }
   | { label: string; href: string; children: DropdownItem[] };
+
+// Build fleet dropdown children from Sanity — fall back to empty array
+const fleetChildren: DropdownItem[] = fleetCategories.map((cat) => ({
+  label: cat.categoryName,
+  href: `/fleet-category/${cat.slug}`,
+  desc: cat.description
+    ? cat.description.slice(0, 55).trimEnd() + (cat.description.length > 55 ? "…" : "")
+    : "Explore our premium vehicles",
+}));
 
 const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   {
     label: "Our Fleet",
-    href: "/fleet",
-    children: [
-      {
-        label: "Airport Transfers",
-        href: "/fleet/airport-transfers",
-        desc: "On-time meet & greet, 24/7",
-      },
-      {
-        label: "Wedding Cars",
-        href: "/fleet/wedding",
-        desc: "Arrive in elegance on your big day",
-      },
-      {
-        label: "Corporate Rides",
-        href: "/fleet/corporate",
-        desc: "Executive-class business travel",
-      },
-      {
-        label: "City & UAE Tours",
-        href: "/fleet/tours",
-        desc: "Explore the UAE in comfort & style",
-      },
-      {
-        label: "Hourly Charter",
-        href: "/fleet/hourly",
-        desc: "Flexible by-the-hour hire",
-      },
-    ],
+    href: "/fleet-category",
+    children: fleetChildren,
   },
   {
     label: "Our Services",
@@ -121,7 +110,6 @@ function isActive(href: string) {
           navLinks.map((link) => (
             <li class:list={[link.children ? "relative group/item" : ""]}>
               {link.children ? (
-                /* — Dropdown trigger — */
                 <>
                   <button
                     class:list={[
@@ -138,31 +126,36 @@ function isActive(href: string) {
                   </button>
 
                   {/* Dropdown panel */}
-                  <div class="absolute top-full left-1/2 -translate-x-1/2 pt-3 invisible opacity-0 group-hover/item:visible group-hover/item:opacity-100 transition-all duration-200 w-64">
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 pt-3 invisible opacity-0 group-hover/item:visible group-hover/item:opacity-100 transition-all duration-200 min-w-64 w-max max-w-xs">
                     <div class="bg-secondary/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                      {link.children.map((child) => (
-                        <a
-                          href={child.href}
-                          class:list={[
-                            "flex flex-col px-4 py-3 transition-colors border-b border-white/5 last:border-0",
-                            isActive(child.href)
-                              ? "bg-primary/10 text-primary"
-                              : "text-white/80 hover:bg-white/5 hover:text-white",
-                          ]}
-                        >
-                          <span class="font-semibold text-sm">
-                            {child.label}
-                          </span>
-                          <span class="text-xs text-white/45 mt-0.5">
-                            {child.desc}
-                          </span>
-                        </a>
-                      ))}
+                      {link.children.length > 0 ? (
+                        link.children.map((child) => (
+                          <a
+                            href={child.href}
+                            class:list={[
+                              "flex flex-col px-4 py-3 transition-colors border-b border-white/5 last:border-0",
+                              isActive(child.href)
+                                ? "bg-primary/10 text-primary"
+                                : "text-white/80 hover:bg-white/5 hover:text-white",
+                            ]}
+                          >
+                            <span class="font-semibold text-sm">
+                              {child.label}
+                            </span>
+                            <span class="text-xs text-white/45 mt-0.5">
+                              {child.desc}
+                            </span>
+                          </a>
+                        ))
+                      ) : (
+                        <p class="px-4 py-3 text-xs text-white/40 italic">
+                          No categories available
+                        </p>
+                      )}
                     </div>
                   </div>
                 </>
               ) : (
-                /* — Plain link — */
                 <a
                   href={link.href}
                   class:list={[
@@ -186,15 +179,16 @@ function isActive(href: string) {
       <!-- ── Desktop CTA ───────────────────────────────────────────────── -->
       <div class="hidden lg:flex items-center gap-3 shrink-0">
         <a
-          href="tel:+97100000000"
+          href={`tel:${site.primaryPhone}`}
           class="flex items-center gap-1.5 text-white/60 hover:text-primary text-xs font-medium transition-colors"
         >
           <Phone class="w-3.5 h-3.5" />
-          <span>+971 00 000 0000</span>
+          <span>{site.primaryPhone}</span>
         </a>
         <Button
           as="a"
-          href="/booking"
+          href={`https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}`}
+          target="_blank"
           variant="default"
           size="sm"
           class="rounded-full px-5 font-semibold shadow-lg shadow-primary/20"
@@ -222,37 +216,41 @@ function isActive(href: string) {
       <div
         class="mx-4 mt-2 mb-4 rounded-2xl bg-secondary/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden"
       >
-        <!-- Mobile links -->
         <ul class="divide-y divide-white/5" role="list">
           {
             navLinks.map((link) => (
               <li>
                 {link.children ? (
-                  /* — Mobile accordion — */
                   <details class="group/mob">
                     <summary class="flex items-center justify-between px-5 py-4 text-white/80 font-medium cursor-pointer list-none select-none hover:text-white hover:bg-white/5 transition-colors">
                       {link.label}
                       <ChevronDown class="w-4 h-4 transition-transform duration-200 group-open/mob:rotate-180 shrink-0" />
                     </summary>
                     <div class="bg-white/3 px-3 pb-2">
-                      {link.children.map((child) => (
-                        <a
-                          href={child.href}
-                          class:list={[
-                            "flex flex-col px-4 py-3 rounded-lg transition-colors mb-1",
-                            isActive(child.href)
-                              ? "bg-primary/15 text-primary"
-                              : "text-white/70 hover:text-white hover:bg-white/5",
-                          ]}
-                        >
-                          <span class="font-semibold text-sm">
-                            {child.label}
-                          </span>
-                          <span class="text-xs text-white/40 mt-0.5">
-                            {child.desc}
-                          </span>
-                        </a>
-                      ))}
+                      {link.children.length > 0 ? (
+                        link.children.map((child) => (
+                          <a
+                            href={child.href}
+                            class:list={[
+                              "flex flex-col px-4 py-3 rounded-lg transition-colors mb-1",
+                              isActive(child.href)
+                                ? "bg-primary/15 text-primary"
+                                : "text-white/70 hover:text-white hover:bg-white/5",
+                            ]}
+                          >
+                            <span class="font-semibold text-sm">
+                              {child.label}
+                            </span>
+                            <span class="text-xs text-white/40 mt-0.5">
+                              {child.desc}
+                            </span>
+                          </a>
+                        ))
+                      ) : (
+                        <p class="px-4 py-3 text-xs text-white/40 italic">
+                          No categories available
+                        </p>
+                      )}
                     </div>
                   </details>
                 ) : (
@@ -275,15 +273,22 @@ function isActive(href: string) {
 
         <!-- Mobile CTA -->
         <div class="flex flex-col gap-3 px-5 py-5 border-t border-white/10">
-          <Button as="a" href="/booking" variant="default" size="lg" fullWidth>
+          <Button
+            as="a"
+            href={`https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}`}
+            target="_blank"
+            variant="default"
+            size="lg"
+            fullWidth
+          >
             Book a Ride
           </Button>
           <a
-            href="tel:+97100000000"
+            href={`tel:${site.primaryPhone}`}
             class="flex items-center justify-center gap-2 text-white/60 hover:text-primary text-sm font-medium transition-colors py-2"
           >
             <Phone class="w-4 h-4" />
-            +971 00 000 0000
+            {site.primaryPhone}
           </a>
         </div>
       </div>
@@ -308,13 +313,11 @@ function isActive(href: string) {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
-  /* Dropdown backdrop */
   .backdrop-blur-xl {
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
   }
 
-  /* Header entry animation */
   #site-header {
     animation: header-drop 0.7s cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
@@ -355,7 +358,6 @@ function isActive(href: string) {
     iconClose?.classList.toggle("hidden", isOpen);
   });
 
-  // Close mobile menu on outside click
   document.addEventListener("click", (e) => {
     if (
       !header?.contains(e.target as Node) &&

@@ -1,0 +1,19 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import ContactHero from "~/components/contact/ContactHero.astro";
+import ContactInfoStrip from "~/components/contact/ContactInfoStrip.astro";
+import ContactFormSection from "~/components/contact/ContactFormSection.astro";
+import ContactMapSection from "~/components/contact/ContactMapSection.astro";
+---
+
+<BaseLayout
+  title="Contact Us | CTL Limousine & Tourism"
+  description="Contact CTL Limousine & Tourism for luxury airport transfers, chauffeur services, and bespoke travel in Abu Dhabi. Call, WhatsApp, or email us for a fast response."
+>
+  <main class="flex flex-col min-h-screen">
+    <ContactHero />
+    <ContactInfoStrip />
+    <ContactFormSection />
+    <ContactMapSection />
+  </main>
+</BaseLayout>

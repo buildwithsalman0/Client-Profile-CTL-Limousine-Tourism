@@ -1,0 +1,121 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import SanityImage from "~/components/ui/SanityImage.astro";
+import type { RelatedCategory } from "~/lib/sanity/api";
+
+interface Props {
+  categories: RelatedCategory[];
+}
+
+const { categories: safeCategories } = Astro.props;
+
+if (!safeCategories || safeCategories.length === 0) return;
+---
+
+<Section size="lg" class="bg-secondary/5">
+  <Container size="xl">
+    <!-- Section Header -->
+    <div class="flex flex-col items-center text-center mb-10 md:mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-px w-8 bg-primary"></div>
+        <span
+          class="text-primary text-[0.65rem] uppercase tracking-[0.25em] font-black"
+          >Explore More</span
+        >
+        <div class="h-px w-8 bg-primary"></div>
+      </div>
+      <h2
+        class="font-heading text-3xl sm:text-4xl text-text leading-tight tracking-tight"
+      >
+        Other Fleet Categories
+      </h2>
+    </div>
+
+    <!--
+      Mobile: horizontal scroll strip
+      md+: responsive grid
+    -->
+    <div
+      class="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory
+             md:grid md:grid-cols-2 md:overflow-visible md:pb-0
+             lg:grid-cols-3
+             [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+    >
+      {
+        safeCategories.map((cat) => (
+          <a
+            href={`/fleet-category/${cat.slug}`}
+            class="group relative flex-shrink-0 snap-start w-[78vw] sm:w-72 md:w-auto
+                   rounded-2xl overflow-hidden bg-bg border border-secondary/10
+                   hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10
+                   transition-all duration-400"
+          >
+            <!-- Image -->
+            <div class="relative aspect-[4/3] overflow-hidden">
+              {cat.heroImage ? (
+                <SanityImage
+                  node={cat.heroImage}
+                  alt={cat.heroImage.alt ?? cat.categoryName}
+                  width={480}
+                  height={360}
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 768px) 78vw, (max-width: 1024px) 50vw, 33vw"
+                />
+              ) : (
+                <div class="w-full h-full bg-secondary/10 flex items-center justify-center">
+                  <svg
+                    class="w-12 h-12 text-secondary/30"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h10" />
+                    <circle cx="7" cy="17" r="2" />
+                    <circle cx="17" cy="17" r="2" />
+                  </svg>
+                </div>
+              )}
+
+              <!-- Gradient overlay on image -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+
+              <!-- Category name overlay on image -->
+              <div class="absolute bottom-0 left-0 right-0 p-4">
+                <h3 class="font-heading text-xl text-white leading-tight">
+                  {cat.categoryName}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Card body -->
+            <div class="p-4 sm:p-5">
+              {cat.description && (
+                <p class="text-text/60 text-sm leading-relaxed line-clamp-2 mb-4">
+                  {cat.description}
+                </p>
+              )}
+
+              <span
+                class="inline-flex items-center gap-1.5 text-primary text-[0.7rem] uppercase
+                       tracking-widest font-black group-hover:gap-3 transition-all duration-300"
+              >
+                Explore Fleet
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </Container>
+</Section>

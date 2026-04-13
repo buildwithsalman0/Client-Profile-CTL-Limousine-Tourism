@@ -1,0 +1,73 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import CategoryHero from "~/components/fleet-category/CategoryHero.astro";
+import VehiclesGrid from "~/components/fleet-category/VehiclesGrid.astro";
+import SecondaryBanner from "~/components/fleet-category/SecondaryBanner.astro";
+import RelatedCategories from "~/components/fleet-category/RelatedCategories.astro";
+import CategoryCTA from "~/components/fleet-category/CategoryCTA.astro";
+import {
+  getFleetCategoryPage,
+  getAllFleetCategorySlugs,
+  type FleetVehicleData,
+  type RelatedCategory,
+} from "~/lib/sanity/api";
+
+// ── Static paths ──────────────────────────────────────────────────────────────
+export async function getStaticPaths() {
+  const slugs = await getAllFleetCategorySlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+// ── Data fetch ────────────────────────────────────────────────────────────────
+const { slug } = Astro.params;
+const category = await getFleetCategoryPage(slug);
+
+// 404 guard
+if (!category) {
+  return Astro.redirect("/404");
+}
+
+// Strip null entries — arrays may be null when the field is unpopulated in Sanity
+const vehicles = (category.vehicles ?? []).filter(
+  (v): v is FleetVehicleData => v !== null,
+);
+const relatedCategories = (category.relatedCategories ?? []).filter(
+  (c): c is RelatedCategory => c !== null && Boolean(c.slug),
+);
+
+const metaTitle =
+  category.seo?.metaTitle ??
+  `${category.categoryName} Limo Fleet | CTL Limousine Abu Dhabi`;
+
+const metaDescription =
+  category.seo?.metaDescription ??
+  category.description ??
+  `Explore our ${category.categoryName} fleet. Premium chauffeur-driven vehicles available 24/7 across the UAE. Book with CTL Limousine & Tourism today.`;
+---
+
+<BaseLayout title={metaTitle} description={metaDescription}>
+  <main class="flex flex-col min-h-screen">
+    <!-- 1. Full-bleed hero with overlay, breadcrumb, stats strip -->
+    <CategoryHero
+      categoryName={category.categoryName}
+      description={category.description}
+      heroImage={category.heroImage}
+      vehicleCount={vehicles.length}
+    />
+
+    <!-- 2. Vehicle grid -->
+    <VehiclesGrid
+      vehicles={vehicles}
+      categoryName={category.categoryName}
+    />
+
+    <!-- 3. Secondary banner (only renders when data exists) -->
+    <SecondaryBanner image={category.secondBanner} />
+
+    <!-- 4. Related categories (only renders when populated) -->
+    <RelatedCategories categories={relatedCategories} />
+
+    <!-- 5. Final CTA -->
+    <CategoryCTA categoryName={category.categoryName} />
+  </main>
+</BaseLayout>
