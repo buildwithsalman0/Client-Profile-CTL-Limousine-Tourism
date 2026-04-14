@@ -99,3 +99,14 @@ export const navFleetCategoriesQuery = `
     description
   }
 `;
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
+
+/** Fetch all active service pages for the footer services column */
+export const footerServicesQuery = `
+  *[_type == "servicePage" && isActive == true] | order(sortOrder asc) {
+    _id,
+    title,
+    "slug": slug.current
+  }
+`;

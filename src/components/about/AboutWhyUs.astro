@@ -1,0 +1,138 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import { aboutData } from "~/data/about";
+---
+
+<Section size="lg" class="bg-secondary relative overflow-hidden">
+  <!-- Decorative gold glow — bottom right -->
+  <div
+    class="absolute bottom-0 right-0 w-[450px] h-[450px] bg-primary/6 rounded-full blur-[100px] pointer-events-none"
+  >
+  </div>
+  <!-- Top separator -->
+  <div
+    class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+  >
+  </div>
+
+  <Container size="xl">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+      <!-- Image — top on mobile, left on desktop -->
+      <div
+        class="relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-auto lg:h-[580px]"
+      >
+        <img
+          src={aboutData.whyUs.image.src}
+          alt={aboutData.whyUs.image.alt}
+          width={aboutData.whyUs.image.width}
+          height={aboutData.whyUs.image.height}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover"
+        />
+        <!-- Gradient overlay -->
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-secondary/65 via-transparent to-transparent"
+        >
+        </div>
+
+        <!-- Floating trust badge -->
+        <div
+          class="absolute bottom-5 left-5 right-5 glass bg-secondary/75 border border-white/10 rounded-xl p-4"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0"
+            >
+              <svg
+                class="w-4 h-4 text-primary"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-white font-semibold text-sm">
+                UAE Licensed &amp; Fully Insured
+              </p>
+              <p class="text-white/45 text-xs">
+                Full regulatory compliance guaranteed
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text content — bottom on mobile, right on desktop -->
+      <div>
+        <!-- Eyebrow -->
+        <div class="flex items-center gap-3 mb-6">
+          <span class="h-px w-8 bg-primary flex-shrink-0"></span>
+          <span
+            class="text-primary text-xs tracking-[0.25em] uppercase font-semibold"
+          >
+            {aboutData.whyUs.eyebrow}
+          </span>
+        </div>
+
+        <!-- Heading -->
+        <h2
+          class="font-heading text-3xl md:text-4xl lg:text-5xl text-secondary-foreground leading-tight mb-4"
+        >
+          {aboutData.whyUs.title}
+        </h2>
+
+        <!-- Subtitle -->
+        <p class="text-secondary-foreground/55 text-base leading-relaxed mb-8">
+          {aboutData.whyUs.subtitle}
+        </p>
+
+        <!-- Bullet points -->
+        <ul class="space-y-5">
+          {
+            aboutData.whyUs.points.map((point) => (
+              <li class="flex items-start gap-4">
+                <!-- Gold check icon -->
+                <div class="w-6 h-6 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg
+                    class="w-3 h-3 text-primary"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-secondary-foreground font-semibold text-sm mb-0.5">
+                    {point.title}
+                  </h4>
+                  <p class="text-secondary-foreground/50 text-sm leading-relaxed">
+                    {point.body}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+    </div>
+  </Container>
+</Section>

@@ -1,0 +1,1 @@
+Use reference image, recreate subject exactly, ultra realistic, 8K, sharp focus, professional lighting, clean modern background, HDR, realistic shadows and reflections, premium commercial photography, no distortion, highly detailed

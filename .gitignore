@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # project details
 .project-details/
+.shemas
+.claude
+.astro
+.agent
+

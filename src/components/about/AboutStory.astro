@@ -1,0 +1,108 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import { aboutData } from "~/data/about";
+---
+
+<Section size="lg" class="bg-bg overflow-hidden">
+  <Container size="xl">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <!-- Text content — order 2 on mobile (below image), order 1 on desktop -->
+      <div class="order-2 lg:order-1">
+        <!-- Eyebrow -->
+        <div class="flex items-center gap-3 mb-6">
+          <span class="h-px w-8 bg-primary flex-shrink-0"></span>
+          <span
+            class="text-primary text-xs tracking-[0.25em] uppercase font-semibold"
+          >
+            {aboutData.story.eyebrow}
+          </span>
+        </div>
+
+        <!-- Heading -->
+        <h2
+          class="font-heading text-3xl md:text-4xl lg:text-5xl text-text leading-tight mb-6"
+        >
+          {aboutData.story.title}
+        </h2>
+
+        <!-- Paragraphs -->
+        <div class="space-y-4 mb-8">
+          {
+            aboutData.story.paragraphs.map((p) => (
+              <p class="text-text/65 text-base leading-relaxed">{p}</p>
+            ))
+          }
+        </div>
+
+        <!-- Mission statement with gold left border -->
+        <div class="border-l-2 border-primary pl-5 mb-8">
+          <p class="text-text/75 text-base italic leading-relaxed">
+            "{aboutData.story.mission}"
+          </p>
+        </div>
+
+        <!-- Founded badge -->
+        <div
+          class="inline-flex items-center gap-2.5 bg-primary/10 border border-primary/25 rounded-full px-4 py-2"
+        >
+          <span class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></span>
+          <span class="text-primary text-xs font-semibold tracking-wide">
+            {aboutData.story.badge}
+          </span>
+        </div>
+      </div>
+
+      <!-- Image mosaic — order 1 on mobile (above text), order 2 on desktop -->
+      <div
+        class="order-1 lg:order-2 relative h-[420px] sm:h-[520px] lg:h-[640px]"
+      >
+        <!-- Decorative gold frame (sits behind the main image) -->
+        <div
+          class="absolute top-4 left-4 right-14 bottom-16 border border-primary/20 rounded-2xl"
+        >
+        </div>
+
+        <!-- Main portrait image -->
+        <div
+          class="absolute top-0 left-0 right-16 bottom-16 rounded-2xl overflow-hidden shadow-2xl"
+        >
+          <img
+            src={aboutData.story.images.main.src}
+            alt={aboutData.story.images.main.alt}
+            width={aboutData.story.images.main.width}
+            height={aboutData.story.images.main.height}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Accent image — overlapping bottom-right -->
+        <div
+          class="absolute bottom-0 right-0 w-44 h-32 sm:w-52 sm:h-36 rounded-xl overflow-hidden shadow-2xl border-2 border-bg"
+        >
+          <img
+            src={aboutData.story.images.accent.src}
+            alt={aboutData.story.images.accent.alt}
+            width={aboutData.story.images.accent.width}
+            height={aboutData.story.images.accent.height}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Floating years badge — top right -->
+        <div
+          class="absolute top-6 right-2 glass bg-secondary/85 border border-white/10 rounded-xl px-4 py-3 text-center"
+        >
+          <p class="text-primary font-heading text-2xl font-bold leading-none">
+            10+
+          </p>
+          <p class="text-white/70 text-xs mt-1 tracking-wide">Years</p>
+        </div>
+      </div>
+    </div>
+  </Container>
+</Section>

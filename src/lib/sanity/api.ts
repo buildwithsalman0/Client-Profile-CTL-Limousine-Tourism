@@ -6,6 +6,7 @@ import {
   fleetCategoryPageQuery,
   fleetCategorySlugQuery,
   navFleetCategoriesQuery,
+  footerServicesQuery,
 } from './queries';
 
 // ─── TypeScript Interfaces ────────────────────────────────────────────────────
@@ -114,4 +115,22 @@ export async function getAllFleetCategorySlugs(): Promise<string[]> {
     fleetCategorySlugQuery,
   );
   return slugs.filter((s): s is string => Boolean(s));
+}
+
+// ─── Footer Types ─────────────────────────────────────────────────────────────
+
+export interface FooterService {
+  _id: string;
+  title: string;
+  slug: string;
+}
+
+/** Fetch all active service pages for footer — ordered by sortOrder */
+export async function getFooterServices(): Promise<FooterService[]> {
+  const result: (FooterService | null)[] = await sanityClient.fetch(
+    footerServicesQuery,
+  );
+  return (result ?? []).filter(
+    (s): s is FooterService => s !== null && Boolean(s.slug),
+  );
 }

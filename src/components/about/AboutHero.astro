@@ -1,0 +1,150 @@
+---
+import Container from "~/components/ui/Container.astro";
+import Button from "~/components/ui/button/Button.astro";
+import { aboutData } from "~/data/about";
+---
+
+<div
+  class="relative min-h-[80vh] md:min-h-[88vh] flex items-end overflow-hidden bg-secondary"
+>
+  <!-- Background Image -->
+  <div class="absolute inset-0 z-0">
+    <img
+      src={aboutData.hero.image}
+      alt={aboutData.hero.imageAlt}
+      width="1920"
+      height="1080"
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+      class="w-full h-full object-cover object-center"
+    />
+    <div class="absolute inset-0 bg-black/55"></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent"
+    >
+    </div>
+    <div
+      class="absolute inset-0 bg-gradient-to-r from-secondary/65 via-transparent to-transparent"
+    >
+    </div>
+  </div>
+
+  <!-- Floating stat badges — top-right, desktop only -->
+  <div
+    class="absolute top-32 right-0 z-20 hidden md:flex flex-col gap-3 pr-10 xl:pr-16"
+  >
+    {
+      aboutData.hero.stats.map((stat) => (
+        <div class="glass bg-white/5 border border-white/10 rounded-xl px-5 py-3 text-right">
+          <p class="text-primary text-2xl font-bold font-heading leading-none">
+            {stat.value}
+          </p>
+          <p class="text-white/50 text-xs tracking-widest uppercase mt-1">
+            {stat.label}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Gold rule at bottom -->
+  <div
+    class="absolute bottom-0 left-0 right-0 z-10 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+  >
+  </div>
+
+  <!-- Content -->
+  <div class="relative z-20 w-full pb-14 pt-36 md:pb-20 md:pt-48">
+    <Container size="xl">
+      <!-- Eyebrow -->
+      <div class="about-eyebrow flex items-center gap-3 mb-6">
+        <span class="h-px w-10 bg-primary flex-shrink-0"></span>
+        <span
+          class="text-primary text-xs tracking-[0.25em] uppercase font-semibold"
+        >
+          {aboutData.hero.eyebrow}
+        </span>
+      </div>
+
+      <!-- Animated title — word-reveal -->
+      <h1
+        class="font-heading text-5xl md:text-6xl lg:text-7xl xl:text-8xl text-white leading-[1.05] mb-6 max-w-3xl"
+      >
+        <!-- Line 1 -->
+        <span class="block mb-1">
+          <span class="word-mask" style="--delay: 80ms">
+            <span class="word-inner">Driven&nbsp;</span>
+          </span>
+          <span class="word-mask" style="--delay: 160ms">
+            <span class="word-inner text-white/50">by&nbsp;</span>
+          </span>
+        </span>
+        <!-- Line 2 -->
+        <span class="block">
+          <span class="word-mask" style="--delay: 260ms">
+            <span class="word-inner text-gradient-gold">Excellence,&nbsp;</span>
+          </span>
+          <span class="word-mask" style="--delay: 360ms">
+            <span class="word-inner">Always</span>
+          </span>
+        </span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p
+        class="about-subtitle text-white/65 text-base md:text-lg max-w-xl mb-10 leading-relaxed"
+      >
+        {aboutData.hero.subtitle}
+      </p>
+
+      <!-- CTAs -->
+      <div class="about-cta flex flex-col sm:flex-row flex-wrap gap-4">
+        <Button
+          as="a"
+          href={aboutData.hero.cta.primary.href}
+          variant="default"
+          size="lg"
+          class="w-full sm:w-auto"
+        >
+          {aboutData.hero.cta.primary.label}
+        </Button>
+        <Button
+          as="a"
+          href={aboutData.hero.cta.secondary.href}
+          variant="outline"
+          size="lg"
+          class="w-full sm:w-auto text-white border-white/25 hover:bg-white/10"
+        >
+          {aboutData.hero.cta.secondary.label}
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+          </svg>
+        </Button>
+      </div>
+    </Container>
+  </div>
+</div>
+
+<style>
+  .about-eyebrow {
+    animation: slide-down 0.6s cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+  }
+  .about-subtitle {
+    opacity: 0;
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards;
+  }
+  .about-cta {
+    opacity: 0;
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 660ms forwards;
+  }
+</style>

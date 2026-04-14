@@ -1,0 +1,23 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import AboutHero from "~/components/about/AboutHero.astro";
+import AboutStory from "~/components/about/AboutStory.astro";
+import AboutStats from "~/components/about/AboutStats.astro";
+import AboutValues from "~/components/about/AboutValues.astro";
+import AboutWhyUs from "~/components/about/AboutWhyUs.astro";
+import AboutCTA from "~/components/about/AboutCTA.astro";
+---
+
+<BaseLayout
+  title="About Us | CTL Limousine & Tourism"
+  description="Learn about CTL Limousine & Tourism — Abu Dhabi's premier luxury chauffeur service. Over a decade of excellence, professionalism, and five-star travel experiences across the UAE."
+>
+  <main class="flex flex-col min-h-screen">
+    <AboutHero />
+    <AboutStory />
+    <AboutStats />
+    <AboutValues />
+    <AboutWhyUs />
+    <AboutCTA />
+  </main>
+</BaseLayout>
