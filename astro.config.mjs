@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import sanity from '@sanity/astro';
 import react from '@astrojs/react';
 
+import vercel from '@astrojs/vercel';
+
 // https://astro.build/config
 export default defineConfig({
   env: {
@@ -19,6 +21,7 @@ export default defineConfig({
       }),
     },
   },
+
   integrations: [
     sanity({
       projectId: process.env.PUBLIC_SANITY_PROJECT_ID || 'nqmp54eh',
@@ -28,7 +31,10 @@ export default defineConfig({
     }),
     react(),
   ],
+
   vite: {
     plugins: [tailwindcss()],
   },
+
+  adapter: vercel(),
 });
