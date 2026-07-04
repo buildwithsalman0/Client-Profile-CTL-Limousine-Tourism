@@ -95,19 +95,19 @@ const stats = [
     </h1>
 
     <!-- Divider -->
-    <div class="w-16 h-[2px] bg-primary mb-5 rounded-full"></div>
+    <div class="w-16 h-[2px] bg-primary mb-6 sm:mb-8 rounded-full"></div>
 
     <!-- Description -->
     {
       description && (
-        <p class="text-white/65 text-sm sm:text-base max-w-lg leading-relaxed mb-8 font-light">
+        <p class="text-white/65 text-sm sm:text-base max-w-lg leading-relaxed mb-8 sm:mb-10 font-light">
           {description}
         </p>
       )
     }
 
     <!-- CTA Buttons -->
-    <div class="flex flex-wrap gap-3 mb-12">
+    <div class="flex flex-col sm:flex-row flex-wrap gap-4 mb-10 sm:mb-12 mt-4 sm:mt-0">
       <Button
         as="a"
         href={`https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}`}
