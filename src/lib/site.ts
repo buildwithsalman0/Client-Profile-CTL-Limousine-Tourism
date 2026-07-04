@@ -6,8 +6,8 @@ export const site = {
     favicon: "",
 
     // Contact
-    primaryPhone: "+971568472161",
-    whatsappNumber: "+971568472161",
+    primaryPhone: "+971505556092",
+    whatsappNumber: "+971505556092",
     email: "ctllimousinetourism@gmail.com",
     address: "UNITED ARAB EMIRATES - Abu Dhabi - Al Zahiya - Tourist Club Area - Next To Dana Hotel - Madeena Supermarket Building, 3rd Floor",
 

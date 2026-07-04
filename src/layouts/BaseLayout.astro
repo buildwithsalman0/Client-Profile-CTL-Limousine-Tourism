@@ -62,9 +62,11 @@ const canonicalURL = new URL(
       )
     }
   </head>
-  <body>
+  <body class="flex flex-col min-h-screen bg-secondary text-white">
     <Header />
-    <slot />
+    <div class="flex-grow pt-24 lg:pt-0">
+      <slot />
+    </div>
     <Footer />
   </body>
 </html>
