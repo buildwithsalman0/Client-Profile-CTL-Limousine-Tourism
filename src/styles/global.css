@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+:root {
+  /* Fallback for the fixed site header's rendered height (kept in sync by Header.astro's
+     resize/load script). Anything that sticks under the fixed header must offset by this,
+     not by top-0, or it renders behind the header at breakpoints where padding alone
+     doesn't clear it. */
+  --header-h: 84px;
+}
+
 @theme {
   /* 1. MAIN BACKGROUND & TEXT */
   --color-bg: oklch(1 0 0);

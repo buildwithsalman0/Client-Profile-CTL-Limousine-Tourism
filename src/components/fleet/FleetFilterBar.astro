@@ -11,7 +11,10 @@ interface Props {
 const { categories } = Astro.props;
 ---
 
-<Section size="md" class="bg-bg sticky top-0 z-30 shadow-sm border-b border-secondary/8">
+<Section
+  size="none"
+  class="bg-bg sticky top-[var(--header-h)] z-30 shadow-sm border-b border-secondary/8 py-3"
+>
   <Container size="xl">
     <!-- Mobile: horizontal scroll strip | Desktop: flex wrap row -->
     <div
