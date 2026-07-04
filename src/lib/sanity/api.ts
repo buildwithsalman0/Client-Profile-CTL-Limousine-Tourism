@@ -7,6 +7,11 @@ import {
   fleetCategorySlugQuery,
   navFleetCategoriesQuery,
   footerServicesQuery,
+  servicePageQuery,
+  servicePageSlugQuery,
+  allServicesQuery,
+  fleetOverviewQuery,
+  featuredFleetQuery,
 } from './queries';
 
 // ─── TypeScript Interfaces ────────────────────────────────────────────────────
@@ -117,6 +122,25 @@ export async function getAllFleetCategorySlugs(): Promise<string[]> {
   return slugs.filter((s): s is string => Boolean(s));
 }
 
+// ─── Fleet Overview Types + Fetch ────────────────────────────────────────────────
+
+export interface FleetOverviewCategory {
+  _id: string;
+  categoryName: string;
+  slug: string;
+  description: string;
+  heroImage: SanityImageField | null;
+  vehicles: (FleetVehicleData | null)[];
+}
+
+/** Fetch all active categories with their vehicles for the /fleet overview page */
+export async function getAllFleetCategories(): Promise<FleetOverviewCategory[]> {
+  const result: (FleetOverviewCategory | null)[] = await sanityClient.fetch(fleetOverviewQuery);
+  return (result ?? []).filter(
+    (c): c is FleetOverviewCategory => c !== null && Boolean(c.slug)
+  );
+}
+
 // ─── Footer Types ─────────────────────────────────────────────────────────────
 
 export interface FooterService {
@@ -134,3 +158,62 @@ export async function getFooterServices(): Promise<FooterService[]> {
     (s): s is FooterService => s !== null && Boolean(s.slug),
   );
 }
+// ─── Service Types ────────────────────────────────────────────────────────────
+
+export interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+export interface ServicePageData {
+  title: string;
+  slug: string;
+  heroHeading?: string;
+  heroSubheading?: string;
+  heroImage: SanityImageField | null;
+  content: any; // Type as needed for PortableText
+  faqs?: FAQItem[];
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+  };
+  relatedFleetCategories?: RelatedCategory[];
+  relatedVehicles?: FleetVehicleData[];
+}
+
+export interface ServiceListingData {
+  _id: string;
+  title: string;
+  slug: string;
+  heroHeading?: string;
+  heroSubheading?: string;
+  heroImage: SanityImageField | null;
+}
+
+// ─── Service Fetch Functions ──────────────────────────────────────────────────
+
+/** Fetch a single service page by slug */
+export async function getServicePage(slug: string): Promise<ServicePageData | null> {
+  return await sanityClient.fetch(servicePageQuery, { slug });
+}
+
+/** Fetch all active service slugs */
+export async function getAllServiceSlugs(): Promise<string[]> {
+  const slugs: (string | null)[] = await sanityClient.fetch(servicePageSlugQuery);
+  return slugs.filter((s): s is string => Boolean(s));
+}
+
+/** Fetch all services for the listing page */
+export async function getAllServices(): Promise<ServiceListingData[]> {
+  const result: (ServiceListingData | null)[] = await sanityClient.fetch(allServicesQuery);
+  return (result ?? []).filter((s): s is ServiceListingData => s !== null && Boolean(s.slug));
+}
+
+// ─── Home Page Featured Fleet ─────────────────────────────────────────────────
+
+/** Fetch up to 6 featured vehicles for the homepage */
+export async function getFeaturedFleet(): Promise<FleetVehicleData[]> {
+  const result: (FleetVehicleData | null)[] = await sanityClient.fetch(featuredFleetQuery);
+  return (result ?? []).filter((v): v is FleetVehicleData => v !== null);
+}
+

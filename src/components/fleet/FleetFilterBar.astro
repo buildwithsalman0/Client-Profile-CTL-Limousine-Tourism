@@ -1,0 +1,103 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import SanityImage from "~/components/ui/SanityImage.astro";
+import type { FleetOverviewCategory } from "~/lib/sanity/api";
+
+interface Props {
+  categories: FleetOverviewCategory[];
+}
+
+const { categories } = Astro.props;
+---
+
+<Section size="md" class="bg-bg sticky top-0 z-30 shadow-sm border-b border-secondary/8">
+  <Container size="xl">
+    <!-- Mobile: horizontal scroll strip | Desktop: flex wrap row -->
+    <div
+      id="fleet-filter-bar"
+      class="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory
+             md:flex-wrap md:overflow-visible md:pb-0 md:justify-center
+             [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      role="tablist"
+      aria-label="Filter fleet by category"
+    >
+      <!-- "All Vehicles" pill -->
+      <button
+        id="filter-all"
+        data-filter="all"
+        role="tab"
+        aria-selected="true"
+        class="fleet-filter-btn flex-shrink-0 snap-start inline-flex items-center gap-2
+               px-4 py-2 rounded-full border text-xs font-black uppercase tracking-widest
+               transition-all duration-300 cursor-pointer whitespace-nowrap
+               bg-primary text-secondary border-primary"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+        </svg>
+        All Vehicles
+        <span class="bg-secondary/20 text-secondary px-1.5 py-0.5 rounded-full text-[0.6rem] font-black">
+          {categories.reduce((sum, c) => sum + (c.vehicles?.filter(Boolean).length ?? 0), 0)}
+        </span>
+      </button>
+
+      <!-- One pill per category -->
+      {categories.map((cat) => {
+        const count = (cat.vehicles ?? []).filter(Boolean).length;
+        return (
+          <button
+            id={`filter-${cat.slug}`}
+            data-filter={cat.slug}
+            role="tab"
+            aria-selected="false"
+            class="fleet-filter-btn flex-shrink-0 snap-start inline-flex items-center gap-2
+                   px-4 py-2 rounded-full border text-xs font-black uppercase tracking-widest
+                   transition-all duration-300 cursor-pointer whitespace-nowrap
+                   bg-bg text-text border-secondary/15 hover:border-primary/50 hover:text-primary"
+          >
+            {cat.categoryName}
+            <span class="bg-secondary/8 text-text/50 px-1.5 py-0.5 rounded-full text-[0.6rem] font-black">
+              {count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </Container>
+</Section>
+
+<!-- Category anchor sections rendered below this — the JS just show/hides them -->
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".fleet-filter-btn");
+  const sections = document.querySelectorAll<HTMLElement>("[data-category-section]");
+
+  function activateFilter(filter: string) {
+    // Update button styles
+    buttons.forEach((btn) => {
+      const isActive = btn.dataset.filter === filter;
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.classList.toggle("bg-primary",   isActive);
+      btn.classList.toggle("text-secondary", isActive);
+      btn.classList.toggle("border-primary", isActive);
+      btn.classList.toggle("bg-bg",   !isActive);
+      btn.classList.toggle("text-text", !isActive);
+      btn.classList.toggle("border-secondary/15", !isActive);
+    });
+
+    // Show/hide category sections
+    sections.forEach((sec) => {
+      if (filter === "all" || sec.dataset.categorySection === filter) {
+        sec.style.display = "";
+      } else {
+        sec.style.display = "none";
+      }
+    });
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activateFilter(btn.dataset.filter ?? "all");
+    });
+  });
+</script>

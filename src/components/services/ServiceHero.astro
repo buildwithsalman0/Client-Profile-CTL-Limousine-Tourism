@@ -1,0 +1,67 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import SanityImage from "~/components/ui/SanityImage.astro";
+import Button from "~/components/ui/button/Button.astro";
+
+interface Props {
+  title: string;
+  heading?: string;
+  subheading?: string;
+  image: any;
+}
+
+const { title, heading, subheading, image } = Astro.props;
+---
+
+<Section size="none" class="relative min-h-[70vh] flex items-center bg-secondary">
+  {/* Background Image with Overlay */}
+  <div class="absolute inset-0 z-0">
+    {image && (
+      <SanityImage 
+        node={image} 
+        priority={true}
+        className="h-full w-full object-cover"
+      />
+    )}
+    <div class="absolute inset-0 bg-secondary/60 backdrop-blur-[2px]"></div>
+    <div class="absolute inset-0 bg-linear-to-r from-secondary via-secondary/40 to-transparent"></div>
+  </div>
+
+  <Container size="xl" class="relative z-10 py-20">
+    <div class="max-w-3xl">
+      <nav class="flex mb-8 anim-slide-down" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2 text-primary/80 text-xs font-semibold uppercase tracking-widest">
+          <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+          <li class="flex items-center space-x-2">
+            <span class="text-white/30">/</span>
+            <a href="/services" class="hover:text-primary transition-colors">Services</a>
+          </li>
+          <li class="flex items-center space-x-2">
+            <span class="text-white/30">/</span>
+            <span class="text-white">{title}</span>
+          </li>
+        </ol>
+      </nav>
+
+      <h1 class="text-4xl md:text-6xl lg:text-7xl font-heading text-white mb-6 leading-[1.1]">
+        <span class="word-mask">
+          <span class="word-inner text-gradient-gold">{heading || title}</span>
+        </span>
+      </h1>
+
+      <p class="text-lg md:text-xl text-white/80 mb-10 leading-relaxed anim-fade-up opacity-0" style="--delay: 300ms">
+        {subheading}
+      </p>
+
+      <div class="flex flex-wrap gap-4 anim-fade-up opacity-0" style="--delay: 500ms">
+        <Button href="/contact" size="xl">
+          Book This Service
+        </Button>
+        <Button href="/fleet" variant="outline" size="xl" className="text-white border-white/30 hover:bg-white/10">
+          Explore Our Fleet
+        </Button>
+      </div>
+    </div>
+  </Container>
+</Section>

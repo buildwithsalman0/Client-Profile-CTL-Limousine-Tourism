@@ -3,7 +3,7 @@ import Container from "~/components/ui/Container.astro";
 import Button from "~/components/ui/button/Button.astro";
 import { ChevronDown, Menu, X, Phone } from "@lucide/astro";
 import { site } from "~/lib/site";
-import { getFleetCategoriesNav } from "~/lib/sanity/api";
+import { getFleetCategoriesNav, getAllServices } from "~/lib/sanity/api";
 
 interface Props {
   class?: string;
@@ -11,8 +11,11 @@ interface Props {
 const { class: className } = Astro.props;
 const currentPath = Astro.url.pathname;
 
-// ── Fetch fleet categories from Sanity ────────────────────────────────────────
-const fleetCategories = await getFleetCategoriesNav();
+// ── Fetch data from Sanity ────────────────────────────────────────────────────
+const [fleetCategories, services] = await Promise.all([
+  getFleetCategoriesNav(),
+  getAllServices()
+]);
 
 // ── Nav structure ─────────────────────────────────────────────────────────────
 type DropdownItem = { label: string; href: string; desc: string };
@@ -20,13 +23,22 @@ type NavLink =
   | { label: string; href: string; children?: never }
   | { label: string; href: string; children: DropdownItem[] };
 
-// Build fleet dropdown children from Sanity — fall back to empty array
+// Build fleet dropdown children
 const fleetChildren: DropdownItem[] = fleetCategories.map((cat) => ({
   label: cat.categoryName,
   href: `/fleet-category/${cat.slug}`,
   desc: cat.description
     ? cat.description.slice(0, 55).trimEnd() + (cat.description.length > 55 ? "…" : "")
     : "Explore our premium vehicles",
+}));
+
+// Build services dropdown children
+const serviceChildren: DropdownItem[] = services.map((s) => ({
+  label: s.title,
+  href: `/services/${s.slug}`,
+  desc: s.heroSubheading
+    ? s.heroSubheading.slice(0, 55).trimEnd() + (s.heroSubheading.length > 55 ? "…" : "")
+    : "Professional chauffeur services",
 }));
 
 const navLinks: NavLink[] = [
@@ -40,33 +52,7 @@ const navLinks: NavLink[] = [
   {
     label: "Our Services",
     href: "/services",
-    children: [
-      {
-        label: "Airport Transfer",
-        href: "/services/airport-transfer",
-        desc: "Seamless arrivals & departures",
-      },
-      {
-        label: "Corporate Chauffeur",
-        href: "/services/corporate",
-        desc: "Business travel, redefined",
-      },
-      {
-        label: "Wedding Chauffeur",
-        href: "/services/wedding",
-        desc: "Your perfect day, perfected ride",
-      },
-      {
-        label: "VIP & Events",
-        href: "/services/vip-events",
-        desc: "Red-carpet experiences",
-      },
-      {
-        label: "Hotel Transfers",
-        href: "/services/hotel-transfers",
-        desc: "Luxury pickups to top hotels",
-      },
-    ],
+    children: serviceChildren,
   },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact Us", href: "/contact" },

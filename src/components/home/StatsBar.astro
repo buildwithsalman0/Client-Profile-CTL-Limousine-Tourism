@@ -1,0 +1,119 @@
+---
+import Container from "~/components/ui/Container.astro";
+import { homeData } from "~/data/home";
+
+const { stats } = homeData;
+---
+
+<div class="bg-secondary relative overflow-hidden">
+  {/* Subtle radial glow */}
+  <div
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[200px] bg-primary/8 rounded-full blur-[80px] pointer-events-none"
+  >
+  </div>
+  {/* Top gold line */}
+  <div
+    class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+  >
+  </div>
+  {/* Bottom gold line */}
+  <div
+    class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+  >
+  </div>
+
+  <Container size="xl">
+    <div class="grid grid-cols-2 md:grid-cols-4" id="stats-bar">
+      {
+        stats.map((stat, i) => (
+          <div
+            class:list={[
+              "flex flex-col items-center text-center px-6 py-12 md:py-16 relative",
+              i < stats.length - 1 ? "border-r border-white/8" : "",
+              i < 2 ? "border-b border-white/8 md:border-b-0" : "",
+            ]}
+          >
+            <p
+              class="font-heading text-4xl md:text-5xl lg:text-6xl text-primary font-bold mb-2 leading-none stat-value"
+              data-value={stat.value}
+            >
+              {stat.value}
+            </p>
+            <p class="text-secondary-foreground/50 text-xs tracking-widest uppercase font-medium">
+              {stat.label}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </Container>
+</div>
+
+<script>
+  (function () {
+    const bar = document.getElementById("stats-bar");
+    if (!bar) return;
+
+    const values = bar.querySelectorAll<HTMLElement>(".stat-value");
+    let animated = false;
+
+    function animateNumbers(): void {
+      if (animated) return;
+      animated = true;
+
+      values.forEach((el) => {
+        const target = el.dataset.value ?? "";
+        // Extract numeric part
+        const numMatch = target.match(/[\d,]+/);
+        if (!numMatch) return;
+
+        const numStr = numMatch[0].replace(/,/g, "");
+        const numEnd = parseInt(numStr, 10);
+        if (isNaN(numEnd)) return;
+
+        const prefix = target.slice(0, target.indexOf(numMatch[0]));
+        const suffix = target.slice(
+          target.indexOf(numMatch[0]) + numMatch[0].length,
+        );
+
+        const duration = 1800;
+        const startTime = performance.now();
+
+        function tick(now: number): void {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // Ease-out cubic
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(numEnd * eased);
+
+          // Format with commas if original had them
+          const formatted = numMatch![0].includes(",")
+            ? current.toLocaleString()
+            : String(current);
+
+          el.textContent = `${prefix}${formatted}${suffix}`;
+
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      });
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateNumbers();
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.3 },
+    );
+
+    observer.observe(bar);
+  })();
+</script>

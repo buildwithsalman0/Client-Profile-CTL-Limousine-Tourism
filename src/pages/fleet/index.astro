@@ -1,0 +1,47 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import FleetHero from "~/components/fleet/FleetHero.astro";
+import FleetFilterBar from "~/components/fleet/FleetFilterBar.astro";
+import FleetCategorySections from "~/components/fleet/FleetCategorySections.astro";
+import FleetCTA from "~/components/fleet/FleetCTA.astro";
+import { getAllFleetCategories, type FleetVehicleData } from "~/lib/sanity/api";
+import { site } from "~/lib/site";
+
+// ── Data fetch ────────────────────────────────────────────────────────────────
+const categories = await getAllFleetCategories();
+
+// Safe counts
+const totalVehicles = categories.reduce(
+  (sum, cat) =>
+    sum + (cat.vehicles ?? []).filter((v): v is FleetVehicleData => v !== null).length,
+  0
+);
+const totalCategories = categories.length;
+
+// ── SEO ───────────────────────────────────────────────────────────────────────
+const metaTitle = `Our Luxury Fleet | ${totalVehicles}+ Vehicles | ${site.siteName}`;
+const metaDescription =
+  `Browse ${totalVehicles}+ premium chauffeur-driven vehicles across ${totalCategories} fleet categories. ` +
+  `Sedans, SUVs, Vans & VIP coaches — available 24/7 across the UAE. Book with ${site.siteName} today.`;
+---
+
+<BaseLayout title={metaTitle} description={metaDescription}>
+  <main class="flex flex-col min-h-screen">
+
+    <!-- 1. Full-bleed cinematic hero -->
+    <FleetHero
+      totalVehicles={totalVehicles}
+      totalCategories={totalCategories}
+    />
+
+    <!-- 2. Sticky category filter bar -->
+    <FleetFilterBar categories={categories} />
+
+    <!-- 3. All category sections with vehicle grids -->
+    <FleetCategorySections categories={categories} />
+
+    <!-- 4. Bottom CTA -->
+    <FleetCTA />
+
+  </main>
+</BaseLayout>

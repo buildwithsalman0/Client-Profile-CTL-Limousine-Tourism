@@ -1,0 +1,68 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import FleetCard from "~/components/ui/FleetCard.astro";
+import Button from "~/components/ui/button/Button.astro";
+import { getFeaturedFleet } from "~/lib/sanity/api";
+import { ArrowRight } from "@lucide/astro";
+
+const vehicles = await getFeaturedFleet();
+---
+
+{
+  vehicles.length > 0 && (
+    <Section size="lg" class="bg-secondary relative overflow-hidden">
+      {/* Decorative glow */}
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/6 rounded-full blur-[120px] pointer-events-none" />
+      {/* Top gold separator */}
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+
+      <Container size="xl">
+        {/* Section header */}
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-14 gap-6">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="h-px w-8 bg-primary flex-shrink-0" />
+              <span class="text-primary text-xs tracking-[0.25em] uppercase font-semibold">
+                Our Fleet
+              </span>
+            </div>
+            <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl text-secondary-foreground leading-tight mb-3">
+              Premium Vehicles at Your Service
+            </h2>
+            <p class="text-secondary-foreground/55 text-base leading-relaxed">
+              From executive sedans to spacious SUVs and VIP coaches — every
+              vehicle in our fleet is meticulously maintained and presented to
+              the highest standards.
+            </p>
+          </div>
+          <Button
+            as="a"
+            href="/fleet"
+            variant="outline"
+            size="lg"
+            class="text-secondary-foreground border-secondary-foreground/20 hover:bg-secondary-foreground/10 flex-shrink-0 self-start md:self-auto"
+          >
+            View Full Fleet
+            <ArrowRight class="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Vehicle grid */}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {vehicles.map((vehicle, i) => (
+            <FleetCard
+              vehicleName={vehicle.vehicleName}
+              fleetCategory={vehicle.fleetCategory}
+              image={vehicle.image}
+              passengerCapacity={vehicle.passengerCapacity}
+              pricing={vehicle.pricing}
+              showPriceToggle={vehicle.showPriceToggle}
+              isLCP={i < 3}
+            />
+          ))}
+        </div>
+      </Container>
+    </Section>
+  )
+}

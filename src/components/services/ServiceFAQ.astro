@@ -1,0 +1,48 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import type { FAQItem } from "~/lib/sanity/api";
+
+interface Props {
+  faqs: FAQItem[];
+}
+
+const { faqs } = Astro.props;
+
+if (!faqs || faqs.length === 0) return null;
+---
+
+<Section size="lg" class="bg-secondary/5">
+  <Container size="md">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-5xl font-heading text-secondary mb-4">Frequently Asked Questions</h2>
+      <p class="text-text/70">Everything you need to know about our services.</p>
+    </div>
+
+    <div class="space-y-4">
+      {faqs.map((faq, index) => (
+        <details 
+          class="group bg-white border border-secondary/10 rounded-xl overflow-hidden shadow-sm open:shadow-md transition-all duration-300"
+          style={`--delay: ${index * 100}ms`}
+        >
+          <summary class="flex items-center justify-between p-6 cursor-pointer list-none focus:outline-hidden">
+            <h3 class="text-lg font-semibold text-secondary pr-8">{faq.question}</h3>
+            <span class="relative flex-shrink-0 ml-4">
+              <svg 
+                class="w-5 h-5 text-primary group-open:rotate-180 transition-transform duration-300" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-6 pb-6 text-text/70 leading-relaxed border-t border-secondary/5 pt-4">
+            {faq.answer}
+          </div>
+        </details>
+      ))}
+    </div>
+  </Container>
+</Section>

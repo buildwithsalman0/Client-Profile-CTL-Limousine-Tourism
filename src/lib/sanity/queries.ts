@@ -90,6 +90,46 @@ export const fleetCategorySlugQuery = `
   *[_type == "fleetCategory" && isActive == true].slug.current
 `;
 
+// ─── Fleet Overview Page ──────────────────────────────────────────────────────
+
+/**
+ * Fetch all active fleet categories with their vehicles for the /fleet page.
+ * Each category contains its full vehicle list (available only) + category meta.
+ */
+export const fleetOverviewQuery = `
+  *[_type == "fleetCategory" && isActive == true] | order(sortOrder asc) {
+    _id,
+    categoryName,
+    "slug": slug.current,
+    description,
+    "heroImage": heroImage {
+      ${imageFragment},
+      alt,
+      hotspot
+    },
+    "vehicles": *[
+      _type == "fleetVehicle" &&
+      fleetCategory._ref == ^._id &&
+      isAvailable == true
+    ] | order(sortOrder asc) {
+      _id,
+      vehicleName,
+      passengerCapacity,
+      "fleetCategory": fleetCategory->categoryName,
+      "image": mainImage {
+        ${imageFragment},
+        alt,
+        hotspot
+      },
+      showPriceToggle,
+      "pricing": pricing[] {
+        "title": label,
+        "amount": price
+      }
+    }
+  }
+`;
+
 /** Lightweight fleet category list for the header navigation dropdown */
 export const navFleetCategoriesQuery = `
   *[_type == "fleetCategory" && isActive == true] | order(sortOrder asc) {
@@ -97,6 +137,106 @@ export const navFleetCategoriesQuery = `
     categoryName,
     "slug": slug.current,
     description
+  }
+`;
+
+// ─── Service Pages ────────────────────────────────────────────────────────────
+
+/**
+ * Fetch a single service page by slug, including:
+ * - Hero content + image
+ * - Main block content
+ * - FAQs
+ * - Related fleet categories and vehicles
+ */
+export const servicePageQuery = `
+  *[_type == "servicePage" && slug.current == $slug && isActive == true][0] {
+    title,
+    "slug": slug.current,
+    heroHeading,
+    heroSubheading,
+    "heroImage": heroImage {
+      ${imageFragment},
+      alt,
+      hotspot
+    },
+    content,
+    faqs,
+    seo {
+      metaTitle,
+      metaDescription
+    },
+    "relatedFleetCategories": relatedFleetCategories[]->[isActive == true] {
+      _id,
+      categoryName,
+      "slug": slug.current,
+      description,
+      "heroImage": heroImage {
+        ${imageFragment},
+        alt
+      }
+    },
+    "relatedVehicles": relatedVehicles[]->{
+      _id,
+      vehicleName,
+      "fleetCategory": fleetCategory->categoryName,
+      passengerCapacity,
+      "image": mainImage {
+        ${imageFragment},
+        alt,
+        hotspot
+      },
+      showPriceToggle,
+      "pricing": pricing[] {
+        "title": label,
+        "amount": price
+      }
+    }[defined(@) && isAvailable == true]
+  }
+`;
+
+/** Fetch all active service page slugs — used for static path generation */
+export const servicePageSlugQuery = `
+  *[_type == "servicePage" && isActive == true].slug.current
+`;
+
+/** Fetch all active services for the listing page */
+export const allServicesQuery = `
+  *[_type == "servicePage" && isActive == true] | order(sortOrder asc) {
+    _id,
+    title,
+    "slug": slug.current,
+    heroHeading,
+    heroSubheading,
+    "heroImage": heroImage {
+      ${imageFragment},
+      alt
+    }
+  }
+`;
+
+// ─── Home Page Featured Fleet ─────────────────────────────────────────────────
+
+/**
+ * Fetch up to 6 available vehicles across all active categories
+ * for the homepage "Featured Fleet" section.
+ */
+export const featuredFleetQuery = `
+  *[_type == "fleetVehicle" && isAvailable == true] | order(sortOrder asc) [0...6] {
+    _id,
+    vehicleName,
+    passengerCapacity,
+    "fleetCategory": fleetCategory->categoryName,
+    "image": mainImage {
+      ${imageFragment},
+      alt,
+      hotspot
+    },
+    showPriceToggle,
+    "pricing": pricing[] {
+      "title": label,
+      "amount": price
+    }
   }
 `;
 

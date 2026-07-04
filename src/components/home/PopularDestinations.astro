@@ -1,0 +1,90 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import { homeData } from "~/data/home";
+import { ArrowUpRight } from "@lucide/astro";
+
+const { popularDestinations } = homeData;
+---
+
+<Section size="lg" class="bg-secondary relative overflow-hidden">
+  {/* Decorative glow */}
+  <div
+    class="absolute bottom-0 right-0 w-[450px] h-[450px] bg-primary/6 rounded-full blur-[100px] pointer-events-none"
+  >
+  </div>
+  {/* Top separator */}
+  <div
+    class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+  >
+  </div>
+
+  <Container size="xl">
+    {/* Section header */}
+    <div class="text-center mb-12 md:mb-16">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <span class="h-px w-8 bg-primary flex-shrink-0"></span>
+        <span
+          class="text-primary text-xs tracking-[0.25em] uppercase font-semibold"
+        >
+          Popular Routes
+        </span>
+        <span class="h-px w-8 bg-primary flex-shrink-0"></span>
+      </div>
+      <h2
+        class="font-heading text-3xl md:text-4xl lg:text-5xl text-secondary-foreground leading-tight"
+      >
+        Where Can We Take You?
+      </h2>
+      <p
+        class="text-secondary-foreground/55 text-base mt-4 max-w-xl mx-auto leading-relaxed"
+      >
+        From airport pick-ups to inter-city transfers — discover our most
+        popular routes across the UAE.
+      </p>
+    </div>
+
+    {/* Destinations grid */}
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
+    >
+      {
+        popularDestinations.map((dest) => (
+          <a
+            href={dest.link}
+            class="group relative block aspect-[3/2] rounded-2xl overflow-hidden"
+          >
+            {/* Background image */}
+            <img
+              src={dest.image}
+              alt={`${dest.title} ${dest.subtitle} transfer`}
+              width={600}
+              height={400}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+
+            {/* Gradient overlay */}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+
+            {/* Content */}
+            <div class="absolute inset-0 flex flex-col justify-end p-5 md:p-6">
+              <p class="text-primary text-xs tracking-[0.2em] uppercase font-semibold mb-1">
+                {dest.subtitle}
+              </p>
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-xl md:text-2xl text-white font-semibold">
+                  {dest.title}
+                </h3>
+                <div class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300 flex-shrink-0">
+                  <ArrowUpRight class="w-4 h-4" />
+                </div>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </Container>
+</Section>

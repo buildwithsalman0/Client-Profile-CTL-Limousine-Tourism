@@ -1,0 +1,53 @@
+---
+import { PortableText } from "astro-portabletext";
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+
+interface Props {
+  content: any;
+}
+
+const { content } = Astro.props;
+---
+
+<Section size="lg" class="bg-white">
+  <Container size="md">
+    <div class="prose prose-lg max-w-none 
+                prose-headings:font-heading prose-headings:text-secondary 
+                prose-p:text-text/80 prose-p:leading-relaxed
+                prose-strong:text-secondary prose-strong:font-semibold
+                prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                prose-ul:text-text/70 prose-li:marker:text-primary/50">
+      <PortableText value={content} />
+    </div>
+  </Container>
+</Section>
+
+<style is:global>
+  /* Custom prose tweaks — no responsive @apply in Tailwind v4 */
+  .prose h2 {
+    font-size: 1.875rem; /* text-3xl */
+    margin-top: 3rem;    /* mt-12 */
+    margin-bottom: 1.5rem; /* mb-6 */
+  }
+  @media (min-width: 768px) {
+    .prose h2 {
+      font-size: 2.25rem; /* text-4xl */
+    }
+  }
+
+  .prose h3 {
+    font-size: 1.5rem;   /* text-2xl */
+    margin-top: 2.5rem;  /* mt-10 */
+    margin-bottom: 1.25rem; /* mb-5 */
+  }
+  @media (min-width: 768px) {
+    .prose h3 {
+      font-size: 1.875rem; /* text-3xl */
+    }
+  }
+
+  .prose p {
+    margin-bottom: 1.5rem; /* mb-6 */
+  }
+</style>

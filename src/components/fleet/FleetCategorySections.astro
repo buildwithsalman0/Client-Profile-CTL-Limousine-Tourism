@@ -1,0 +1,115 @@
+---
+import Section from "~/components/ui/Section.astro";
+import Container from "~/components/ui/Container.astro";
+import SanityImage from "~/components/ui/SanityImage.astro";
+import FleetCard from "~/components/ui/FleetCard.astro";
+import Button from "~/components/ui/button/Button.astro";
+import type { FleetOverviewCategory, FleetVehicleData } from "~/lib/sanity/api";
+
+interface Props {
+  categories: FleetOverviewCategory[];
+}
+
+const { categories } = Astro.props;
+---
+
+{categories.map((cat, catIndex) => {
+  const vehicles = (cat.vehicles ?? []).filter((v): v is FleetVehicleData => v !== null);
+  if (vehicles.length === 0) return null;
+
+  return (
+    <div data-category-section={cat.slug}>
+      <Section
+        size="lg"
+        class:list={["", catIndex % 2 === 0 ? "bg-bg" : "bg-secondary/5"]}
+      >
+        <Container size="xl">
+
+          {/* Category header row */}
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-14 gap-6">
+            <div class="max-w-2xl">
+
+              {/* Eyebrow */}
+              <div class="flex items-center gap-3 mb-3">
+                <div class="h-px w-6 bg-primary"></div>
+                <span class="text-primary text-[0.6rem] uppercase tracking-[0.3em] font-black">
+                  Fleet Category
+                </span>
+              </div>
+
+              {/* Category name + vehicle count */}
+              <h2 class="font-heading text-3xl sm:text-4xl md:text-5xl text-text leading-tight tracking-tight">
+                {cat.categoryName}
+                <span class="text-primary text-xl sm:text-2xl font-heading ml-3 align-middle">
+                  ({vehicles.length})
+                </span>
+              </h2>
+
+              {/* Description */}
+              {cat.description && (
+                <p class="text-text/55 text-sm sm:text-base mt-3 leading-relaxed max-w-lg font-light">
+                  {cat.description}
+                </p>
+              )}
+            </div>
+
+            {/* View category CTA */}
+            <Button
+              as="a"
+              href={`/fleet-category/${cat.slug}`}
+              variant="outline"
+              size="lg"
+              class="self-start md:self-auto rounded-xl font-bold flex-shrink-0"
+            >
+              View Full Category
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Button>
+          </div>
+
+          {/* Vehicle grid */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+            {vehicles.map((vehicle, vi) => (
+              <FleetCard
+                vehicleName={vehicle.vehicleName}
+                fleetCategory={vehicle.fleetCategory}
+                image={vehicle.image}
+                passengerCapacity={vehicle.passengerCapacity}
+                pricing={vehicle.pricing ?? []}
+                showPriceToggle={vehicle.showPriceToggle}
+                isLCP={catIndex === 0 && vi === 0}
+              />
+            ))}
+          </div>
+
+          {/* Category hero image strip (optional, renders when heroImage exists) */}
+          {cat.heroImage && (
+            <div class="mt-12 rounded-2xl overflow-hidden relative aspect-[21/6] hidden md:block">
+              <SanityImage
+                node={cat.heroImage}
+                alt={cat.heroImage.alt ?? cat.categoryName}
+                width={1400}
+                height={400}
+                class="w-full h-full object-cover"
+                sizes="(max-width: 1280px) 100vw, 1400px"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-secondary/80 via-secondary/30 to-transparent flex items-center px-10">
+                <a
+                  href={`/fleet-category/${cat.slug}`}
+                  class="inline-flex items-center gap-3 text-white font-heading text-2xl hover:text-primary transition-colors duration-300"
+                >
+                  Explore all {cat.categoryName} vehicles
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          )}
+
+        </Container>
+      </Section>
+    </div>
+  );
+})}
