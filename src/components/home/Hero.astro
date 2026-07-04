@@ -44,7 +44,7 @@ const variantClass: Record<WordToken["variant"], string> = {
 
 <Section
   size="none"
-  class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-secondary"
+  class="relative min-h-[100dvh] flex flex-col overflow-hidden bg-secondary"
 >
   <!-- ── Background Image ───────────────────────────────────────────────── -->
   {
@@ -73,10 +73,11 @@ const variantClass: Record<WordToken["variant"], string> = {
   }
 
   <!-- ── Hero Content ───────────────────────────────────────────────────── -->
-  <Container
-    size="xl"
-    class="relative z-20 w-full flex flex-col items-center justify-center text-center px-4"
-  >
+  <div class="relative z-20 flex-1 w-full flex flex-col items-center justify-center pt-28 pb-12">
+    <Container
+      size="xl"
+      class="w-full flex flex-col items-center justify-center text-center px-4"
+    >
     <!-- Eyebrow / Pre-title -->
     <div class="hero-eyebrow mb-4 md:mb-6">
       <span
@@ -152,11 +153,12 @@ const variantClass: Record<WordToken["variant"], string> = {
         Call Now
       </Button>
     </div>
-  </Container>
+    </Container>
+  </div>
 
   <!-- ── Bottom Info ────────────────────────────────────────────────────── -->
   <div
-    class="absolute bottom-8 left-0 right-0 z-20 w-full hero-bottom opacity-0"
+    class="relative z-20 w-full hero-bottom opacity-0 pb-6 md:pb-8 pt-4 md:pt-0"
   >
     <Container size="xl">
       <div
